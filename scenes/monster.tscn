@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster.gd" id="1_monster"]
+[ext_resource type="PackedScene" path="res://models/Alien_by_Damori_-_xtP3MGzQDQ.glb" id="2_alien_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_monster_body"]
+radius = 0.42
+height = 2.1
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_monster_hitbox"]
+radius = 0.62
+height = 2.1
+
+[node name="Monster" type="CharacterBody3D"]
+collision_layer = 4
+script = ExtResource("1_monster")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_monster_body")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="EyeRayCast" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+target_position = Vector3(0, 0, -16)
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+
+[node name="HitboxShape" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_monster_hitbox")
+
+[node name="VisualModel" type="Node3D" parent="."]
+
+[node name="AlienModel" parent="VisualModel" instance=ExtResource("2_alien_model")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, -0.167, 0)
+
+[node name="EyeGlowLight" type="OmniLight3D" parent="VisualModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, -0.28)
+light_color = Color(1, 0.12, 0.08, 1)
+light_energy = 1.05
+omni_range = 4.0

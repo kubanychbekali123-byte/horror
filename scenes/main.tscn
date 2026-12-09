@@ -1,0 +1,75 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/school_builder.gd" id="2_school_builder"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/monster.tscn" id="4_monster"]
+[ext_resource type="PackedScene" path="res://scenes/exit_door.tscn" id="5_exit_door"]
+[ext_resource type="PackedScene" path="res://scenes/ui.tscn" id="6_ui"]
+[ext_resource type="PackedScene" path="res://scenes/parkour.tscn" id="7_parkour"]
+
+[sub_resource type="Environment" id="Environment_horror"]
+background_mode = 1
+background_color = Color(0.015, 0.02, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06, 0.08, 0.12, 1)
+ambient_light_energy = 0.38
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.05, 0.07, 0.11, 1)
+fog_density = 0.035
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.14, 0.18, 0.24, 1)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_school"]
+agent_height = 2.0
+agent_radius = 0.45
+agent_max_climb = 0.25
+cell_size = 0.25
+cell_height = 0.25
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interior_zone"]
+size = Vector3(74.4, 4.2, 59.8)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_horror")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.368688, 0.526541, 0, 0.819152, 0.573576, -0.642788, -0.439385, 0.627507, 0, 12, 0)
+light_color = Color(0.45, 0.6, 0.88, 1)
+light_energy = 0.35
+shadow_enabled = true
+
+[node name="SchoolMap" type="Node3D" parent="."]
+script = ExtResource("2_school_builder")
+
+[node name="SchoolInteriorZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, -10.1)
+
+[node name="InteriorZoneShape" type="CollisionShape3D" parent="SchoolInteriorZone"]
+shape = SubResource("BoxShape3D_interior_zone")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_school")
+
+[node name="ExitDoor" parent="." instance=ExtResource("5_exit_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -39.85)
+
+[node name="Parkour" parent="." instance=ExtResource("7_parkour")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 29)
+
+[node name="Monster" parent="." instance=ExtResource("4_monster")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -23.6, 0.05, -18)
+
+[node name="Monster2" parent="." instance=ExtResource("4_monster")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.6, 0.05, -18)
+
+[node name="KeysContainer" type="Node3D" parent="."]
+
+[node name="UI" parent="." instance=ExtResource("6_ui")]

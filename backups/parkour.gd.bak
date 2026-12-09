@@ -1,0 +1,73 @@
+extends Node3D
+
+## Parkour: a 200-meter obstacle course along the Z axis.
+## Starts at Z=-40 (right after the exit door) and ends at Z=-240.
+## Contains a step (0.4m high) and a gap (1m wide) as medium difficulty.
+
+const PARKOUR_START_Z: float = -40.0
+const PARKOUR_LENGTH: float = 200.0
+const PARKOUR_END_Z: float = PARKOUR_START_Z - PARKOUR_LENGTH  # -240
+
+# Gap (hole in the ground) around Z=-150: missing from Z=-150.5 to Z=-149.5
+const GAP_CENTER_Z: float = -150.0
+const GAP_WIDTH: float = 1.0
+
+
+func _ready() -> void:
+	_build_ground()
+	_build_obstacles()
+
+
+func _build_ground() -> void:
+	var width: float = 10.0
+	var y: float = -0.05
+	# Build the ground as two boxes, skipping the gap
+	# Segment 1: from Z=-240 to Z=-150.5
+	var seg1_start: float = PARKOUR_END_Z
+	var seg1_end: float = GAP_CENTER_Z - GAP_WIDTH * 0.5
+	var seg1_depth: float = seg1_end - seg1_start
+	var seg1_pos_z: float = (seg1_start + seg1_end) * 0.5
+	_add_ground_box(width, 0.1, seg1_depth, y, seg1_pos_z, "ParkourGroundA")
+	# Segment 2: from Z=-149.5 to Z=-40
+	var seg2_start: float = GAP_CENTER_Z + GAP_WIDTH * 0.5
+	var seg2_end: float = PARKOUR_START_Z
+	var seg2_depth: float = seg2_end - seg2_start
+	var seg2_pos_z: float = (seg2_start + seg2_end) * 0.5
+	_add_ground_box(width, 0.1, seg2_depth, y, seg2_pos_z, "ParkourGroundB")
+
+
+func _add_ground_box(width: float, height: float, depth: float, y: float, z: float, box_name: String) -> void:
+	var box := CSGBox3D.new()
+	box.name = box_name
+	box.position = Vector3(0.0, y, z)
+	box.size = Vector3(width, height, depth)
+	add_child(box)
+
+
+func _build_obstacles() -> void:
+	# Medium difficulty: one step (0.4m high) and one gap (1m wide)
+	_add_step(-100.0, 0.4)
+	_add_gap(GAP_CENTER_Z, GAP_WIDTH)
+
+
+func _add_step(center_z: float, height: float) -> void:
+	var step := CSGBox3D.new()
+	step.name = "ParkourStep"
+	step.position = Vector3(0.0, height * 0.5, center_z)
+	step.size = Vector3(2.0, height, 1.0)
+	add_child(step)
+
+
+func _add_gap(center_z: float, gap_width: float) -> void:
+	var wall_depth: float = 0.5
+	var wall_height: float = 0.1
+	var left := CSGBox3D.new()
+	left.name = "ParkourGapWallL"
+	left.position = Vector3(0.0, wall_height * 0.5, center_z - gap_width * 0.5 - wall_depth * 0.5)
+	left.size = Vector3(2.0, wall_height, wall_depth)
+	add_child(left)
+	var right := CSGBox3D.new()
+	right.name = "ParkourGapWallR"
+	right.position = Vector3(0.0, wall_height * 0.5, center_z + gap_width * 0.5 + wall_depth * 0.5)
+	right.size = Vector3(2.0, wall_height, wall_depth)
+	add_child(right)

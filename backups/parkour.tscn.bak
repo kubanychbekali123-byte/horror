@@ -1,0 +1,23 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Parkour" type="Node3D"]
+
+[node name="ParkourGroundA" type="CSGBox3D" parent="."]
+size = Vector3(10, 0.1, 89.5)
+position = Vector3(0, -0.05, -195.25)
+
+[node name="ParkourGroundB" type="CSGBox3D" parent="."]
+size = Vector3(10, 0.1, 109.5)
+position = Vector3(0, -0.05, -94.75)
+
+[node name="ParkourStep" type="CSGBox3D" parent="."]
+size = Vector3(2, 0.4, 1)
+position = Vector3(0, 0.2, -100)
+
+[node name="ParkourGapWallL" type="CSGBox3D" parent="."]
+size = Vector3(2, 0.1, 0.5)
+position = Vector3(0, 0.05, -150.75)
+
+[node name="ParkourGapWallR" type="CSGBox3D" parent="."]
+size = Vector3(2, 0.1, 0.5)
+position = Vector3(0, 0.05, -149.25)
